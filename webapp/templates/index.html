@@ -1,0 +1,110 @@
+<!-- webapp/templates/index.html -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SignDetector — Web</title>
+
+  <!-- Tailwind (play CDN for quick dev) -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Socket.IO -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.1/socket.io.min.js"></script>
+
+  <style>
+    /* overlay text on video */
+    #overlay {
+      position: absolute;
+      left: 0;
+      top: 0;
+      pointer-events: none;
+    }
+    .conf-bar {
+      height: 10px;
+      background: linear-gradient(90deg,#10b981,#60a5fa);
+    }
+  </style>
+</head>
+<body class="bg-gray-900 text-gray-100">
+  <div class="container mx-auto p-4">
+    <div class="flex items-center justify-between mb-4">
+      <h1 class="text-2xl font-semibold">SignDetector — Web</h1>
+      <div class="space-x-2">
+        <button id="retrainBtn" class="bg-indigo-600 hover:bg-indigo-700 px-3 py-1 rounded">Retrain</button>
+        <button id="cancelRetrainBtn" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded">Cancel Retrain</button>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-3 gap-4">
+      <!-- video panel -->
+      <div class="col-span-2 relative">
+        <div class="bg-black rounded-md overflow-hidden">
+          <video id="video" autoplay muted playsinline width="960" height="720" class="w-full"></video>
+          <canvas id="overlay" width="960" height="720"></canvas>
+        </div>
+
+        <div class="mt-2 flex items-center justify-between">
+          <div class="flex items-center space-x-2">
+            <button id="startCam" class="px-3 py-1 bg-green-600 rounded">Start</button>
+            <button id="stopCam" class="px-3 py-1 bg-yellow-600 rounded">Stop</button>
+            <button id="autoStreamToggle" class="px-3 py-1 bg-gray-700 rounded">Auto Stream: OFF</button>
+            <label class="ml-2 text-sm">Interval (ms)</label>
+            <input id="streamInterval" type="number" class="w-20 ml-2 p-1 rounded text-black" value="200" />
+          </div>
+
+          <div class="text-right">
+            <div>FPS: <span id="fps">0</span></div>
+            <div id="prediction" class="text-xl font-bold">—</div>
+            <div class="mt-1 w-64 bg-gray-700 rounded">
+              <div id="confBar" class="conf-bar rounded" style="width:0%"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- controls & dashboard -->
+      <div class="col-span-1 bg-gray-800 rounded-md p-4 space-y-4">
+        <div>
+          <label class="block text-sm mb-1">Label</label>
+          <select id="labelSelect" class="w-full p-2 rounded bg-gray-700">
+            {% for l in labels %}
+              <option value="{{l}}">{{l}}</option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="space-y-2">
+          <button id="collectBtn" class="w-full bg-blue-600 p-2 rounded">Collect Sample</button>
+
+          <div class="flex space-x-2">
+            <input id="autoCollectToggle" type="checkbox" /> <label>Auto collect until</label>
+            <input id="autoCollectTarget" type="number" value="300" class="w-20 p-1 ml-2 rounded text-black"/>
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-gray-700">
+          <h3 class="font-semibold">Dataset Dashboard</h3>
+          <div id="datasetStats" class="text-sm mt-2"></div>
+          <button id="refreshStats" class="mt-2 w-full bg-gray-600 p-2 rounded">Refresh Stats</button>
+        </div>
+
+        <div class="pt-2 border-t border-gray-700">
+          <h3 class="font-semibold">Retrain Log</h3>
+          <div id="retrainLog" class="bg-black h-40 overflow-auto p-2 text-xs mt-2"></div>
+          <div class="mt-2">
+            <label>Epochs</label>
+            <input id="retrainEpochs" type="number" value="80" class="w-full p-1 rounded text-black" />
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-gray-700 mt-2">
+          <a href="/confusion" target="_blank" class="text-sm text-indigo-400">Open confusion matrix</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/main.js"></script>
+</body>
+</html>
