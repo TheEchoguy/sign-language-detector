@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Virtualenvs
+.venv/
+.venv310/
+venv/
+env/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+
+# Model/checkpoints and large binary directories
+pretrained/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# OS
+.DS_Store
+Thumbs.db
